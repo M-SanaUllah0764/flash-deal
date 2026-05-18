@@ -1,0 +1,24 @@
+{
+  "name": "flash-deal-cart-api",
+  "version": "1.0.0",
+  "description": "Flash Deal Cart Reservation & Checkout API with Redis locks and MongoDB",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "express-validator": "^7.2.0",
+    "ioredis": "^5.4.1",
+    "mongoose": "^8.7.0",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^10.0.0"
+  }
+}

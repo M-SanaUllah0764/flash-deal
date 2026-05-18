@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Flash Deal Cart API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Flash Deal Cart Reservation & Checkout API"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "productId", "value": "" },
+    { "key": "reservationId", "value": "" },
+    { "key": "userId", "value": "user-demo-1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const json = pm.response.json();",
+              "  pm.collectionVariables.set('productId', json.data._id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Flash Deal Headphones\",\n  \"sku\": \"FD-HP-001\",\n  \"totalStock\": 200,\n  \"price\": 49.99\n}"
+        },
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "Product Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/{{productId}}/status"
+      }
+    },
+    {
+      "name": "Reserve Single Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const json = pm.response.json();",
+              "  const id = json.data.reservationId || (json.data.reservations && json.data.reservations[0].reservationId);",
+              "  if (id) pm.collectionVariables.set('reservationId', id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}"
+        },
+        "url": "{{baseUrl}}/cart/reserve"
+      }
+    },
+    {
+      "name": "Reserve Multiple SKUs",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"items\": [\n    { \"sku\": \"FD-HP-001\", \"quantity\": 1 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/cart/reserve"
+      }
+    },
+    {
+      "name": "Checkout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"reservationIds\": [\"{{reservationId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/cart/checkout"
+      }
+    },
+    {
+      "name": "Cancel Reservation",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"{{userId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/cart/reserve/{{reservationId}}"
+      }
+    }
+  ]
+}
