@@ -2,6 +2,8 @@
 
 Backend API for flash-deal sales where users temporarily reserve limited stock in Redis (10-minute TTL) and finalize purchases at checkout. Built with **Node.js**, **Express**, **MongoDB**, and **Redis**.
 
+**Repository:** https://github.com/M-SanaUllah0764/flash-deal
+
 ## Tech stack
 
 | Layer | Choice | Why |
@@ -41,6 +43,8 @@ redis-cli CONFIG SET notify-keyspace-events Ex
 
 If you see `ECONNREFUSED 127.0.0.1:27017`, MongoDB is not running — run the `brew services start` command above (or `docker compose up -d`).
 
+If you see `EADDRINUSE :::3000`, port 3000 is already in use (often a previous `npm start`). Stop it with `lsof -i :3000` then `kill <PID>`, or run `PORT=3001 npm start`.
+
 Redis must have `notify-keyspace-events Ex` so TTL expirations trigger stock release (Docker Compose sets this automatically).
 
 ### 2. Install and run
@@ -51,7 +55,9 @@ npm install
 npm start
 ```
 
-- API: `http://localhost:3000/api`
+> **Security:** Copy `.env.example` to `.env` for local config. Never commit `.env` — it is listed in `.gitignore`. Only `.env.example` (placeholders, no secrets) is tracked in git.
+
+- API index: `http://localhost:3000/api`
 - Swagger: `http://localhost:3000/api/docs`
 - Postman: import `postman/Flash-Deal-API.postman_collection.json`
 
@@ -65,6 +71,7 @@ npm run dev
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| `GET` | `/api` | API info and endpoint list |
 | `GET` | `/api/health` | Health check |
 | `POST` | `/api/products` | Create product with initial stock |
 | `GET` | `/api/products/:productId/status` | Total / reserved / available stock |
